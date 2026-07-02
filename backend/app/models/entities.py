@@ -33,6 +33,8 @@ class CrmUser(Base, TimestampMixin):
     password_hash: Mapped[str] = mapped_column(String(255))
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    role: Mapped[str] = mapped_column(String(32), default="manager")
+    # admin | manager | storekeeper | seller | viewer
 
 
 class Client(Base, TimestampMixin):

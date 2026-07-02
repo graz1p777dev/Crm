@@ -3,7 +3,10 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BarChart2, MessageSquare, Settings, CalendarCheck, Sun, Moon, FileBarChart2, Menu } from "lucide-react";
+import {
+  BarChart2, MessageSquare, Settings, CalendarCheck, Sun, Moon, FileBarChart2, Menu,
+  LayoutDashboard, Package, Boxes, Truck, ShoppingCart, Users, Factory, Warehouse, Bell,
+} from "lucide-react";
 import { LiveClockWidget, LogoutButton } from "@/components/dashboard";
 
 function ThemeToggle() {
@@ -64,6 +67,34 @@ export function AppShell({ children, title, subtitle }: {
           <span className="nav-section">Основное</span>
           <Link href="/" className={path === "/" ? "active" : ""}>
             <MessageSquare size={15} /> Диалоги
+          </Link>
+          <span className="nav-section">Товароучёт</span>
+          <Link href="/inventory" className={path === "/inventory" ? "active" : ""}>
+            <LayoutDashboard size={15} /> Обзор
+          </Link>
+          <Link href="/products" className={path === "/products" ? "active" : ""}>
+            <Package size={15} /> Товары
+          </Link>
+          <Link href="/stock" className={path === "/stock" ? "active" : ""}>
+            <Boxes size={15} /> Склад
+          </Link>
+          <Link href="/purchases" className={path === "/purchases" ? "active" : ""}>
+            <Truck size={15} /> Закупки
+          </Link>
+          <Link href="/orders" className={path === "/orders" ? "active" : ""}>
+            <ShoppingCart size={15} /> Заказы
+          </Link>
+          <Link href="/customers" className={path === "/customers" ? "active" : ""}>
+            <Users size={15} /> Клиенты
+          </Link>
+          <Link href="/suppliers" className={path === "/suppliers" ? "active" : ""}>
+            <Factory size={15} /> Поставщики
+          </Link>
+          <Link href="/warehouses" className={path === "/warehouses" ? "active" : ""}>
+            <Warehouse size={15} /> Склады
+          </Link>
+          <Link href="/notifications" className={path === "/notifications" ? "active" : ""}>
+            <Bell size={15} /> Уведомления
           </Link>
           <span className="nav-section">Администрирование</span>
           <Link href="/analytics" className={path === "/analytics" ? "active" : ""}>

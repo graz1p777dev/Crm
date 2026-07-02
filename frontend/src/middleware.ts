@@ -1,7 +1,7 @@
 import { jwtVerify } from "jose";
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/api/backend/auth/login"];
+const PUBLIC_PATHS = ["/login", "/api/backend/auth/login", "/shop", "/api/backend/shop"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

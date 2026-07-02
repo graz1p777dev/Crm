@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Demi Results",
+    "slug": "demiresults-mobile",
+    "version": "1.0.0",
+    "scheme": "demiresults",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "kg.demiresults.app"
+    },
+    "android": {
+      "package": "kg.demiresults.app",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

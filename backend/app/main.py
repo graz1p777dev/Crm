@@ -4,7 +4,21 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import admin, health, slots, webhooks
+from app.api import (
+    admin,
+    catalog,
+    health,
+    inventory_analytics,
+    notifications,
+    partners,
+    purchasing,
+    selling,
+    shop,
+    slots,
+    stock_docs,
+    warehouse,
+    webhooks,
+)
 from app.api import auth as auth_router
 from app.api import crm_users as crm_users_router
 from app.core.admin_auth import admin_auth_middleware
@@ -37,3 +51,12 @@ app.include_router(admin.router)
 app.include_router(slots.router)
 app.include_router(auth_router.router)
 app.include_router(crm_users_router.router)
+app.include_router(catalog.router)
+app.include_router(partners.router)
+app.include_router(warehouse.router)
+app.include_router(purchasing.router)
+app.include_router(selling.router)
+app.include_router(stock_docs.router)
+app.include_router(notifications.router)
+app.include_router(inventory_analytics.router)
+app.include_router(shop.router)

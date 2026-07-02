@@ -82,7 +82,8 @@ def login(body: LoginRequest, response: Response, db: Session = Depends(get_db))
         max_age=TOKEN_EXPIRE_DAYS * 86400,
         httponly=True, samesite="lax", secure=True,
     )
-    return {"username": user.username, "is_admin": user.is_admin}
+    # token в теле ответа — для мобильного приложения (Authorization: Bearer)
+    return {"username": user.username, "is_admin": user.is_admin, "role": user.role, "token": token}
 
 
 @router.post("/logout")

@@ -488,3 +488,86 @@ button:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
   .grid[data-view="list"] .panel:first-child { width: 100% !important; }
   .grid[data-view="chat"] .panel:last-child  { width: 100% !important; flex: 1 !important; }
 }
+
+/* ══════════════════════════════════════════════════════
+   INVENTORY MODULE: tables, modals, forms, tabs
+══════════════════════════════════════════════════════ */
+.inv-page { padding: 20px 24px; overflow-y: auto; height: 100%; }
+
+.inv-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.inv-table th {
+  text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--text-3);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.inv-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+.inv-table tbody tr { transition: background 120ms; }
+.inv-table tbody tr:hover { background: var(--bg-3); }
+.inv-table tbody tr.clickable { cursor: pointer; }
+.inv-table .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+
+.inv-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.inv-card-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.inv-card-title { font-size: 13px; font-weight: 700; color: var(--text); }
+
+.inv-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.inv-toolbar .spacer { flex: 1; }
+
+.inv-input, .inv-select, .inv-textarea {
+  background: var(--bg-3); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-size: 13px; padding: 7px 10px; outline: none;
+  font-family: inherit; transition: border-color 120ms;
+}
+.inv-input:focus, .inv-select:focus, .inv-textarea:focus { border-color: var(--primary); }
+.inv-textarea { resize: vertical; min-height: 60px; }
+.inv-label { font-size: 11px; font-weight: 600; color: var(--text-3); margin-bottom: 4px; display: block; }
+.inv-field { display: flex; flex-direction: column; }
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 300;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.modal {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: 14px;
+  width: 100%; max-width: 620px; max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: 0 24px 64px rgba(0,0,0,.45);
+}
+.modal.modal-wide { max-width: 860px; }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 14px; font-weight: 700; color: var(--text); margin: 0; }
+.modal-body { padding: 16px 18px; overflow-y: auto; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 8px;
+  padding: 12px 18px; border-top: 1px solid var(--border);
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+.inv-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.inv-tab {
+  background: none; border: none; cursor: pointer; padding: 8px 14px; font-size: 13px;
+  color: var(--text-3); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit;
+}
+.inv-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.inv-tab:hover:not(.active) { color: var(--text-2); }
+
+.status-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px;
+  border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+
+.inv-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 12px; font-size: 12px; color: var(--text-3); }
+
+@media (max-width: 768px) {
+  .inv-page { padding: 12px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .inv-table { font-size: 12px; }
+  .inv-table th, .inv-table td { padding: 7px 8px; }
+}

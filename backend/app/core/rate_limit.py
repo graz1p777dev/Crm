@@ -14,7 +14,10 @@ async def webhook_rate_limit_middleware(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
-    if not request.url.path.startswith("/webhooks/"):
+    path = request.url.path
+    # Лимитируем webhooks и публичное оформление заказов с сайта
+    limited = path.startswith("/webhooks/") or (path.startswith("/shop/") and request.method == "POST")
+    if not limited:
         return await call_next(request)
 
     client_host = request.client.host if request.client else "unknown"
