@@ -16,6 +16,10 @@ Production-ready Python/Next.js платформа: AI-бот + CRM (перен�
 
 Миграция БД: `cd backend && alembic upgrade head` (0008_inventory).
 
+**Деплой:** [docs/DEPLOY.md](docs/DEPLOY.md) — свой сервер (Docker Compose + Caddy HTTPS:
+`docker compose -f docker-compose.prod.yml up -d --build`) или Railway (backend + worker)
++ Vercel (frontend, см. [VERCEL_DEPLOY.md](VERCEL_DEPLOY.md)).
+
 ## Что перенесено из n8n
 
 - amoCRM webhook parsing: `lead_id`, `chat_id`, `client_name`, `message_id`, `contact_id`, `source`, `text`, timestamp, media/audio/picture fields.

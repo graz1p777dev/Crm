@@ -10,7 +10,7 @@ This repository is a monorepo:
 Import this GitHub repo into Vercel:
 
 ```text
-https://github.com/graz1p777dev/Demireusltsn8nbotcopy
+https://github.com/graz1p777dev/Crm
 ```
 
 Set:
@@ -28,12 +28,20 @@ Output Directory: .next
 ```env
 BACKEND_API_URL=https://your-backend-domain.com
 BACKEND_ADMIN_API_KEY=the_same_value_as_backend_ADMIN_API_KEY
+JWT_SECRET=the_same_value_as_backend_JWT_SECRET
 NEXT_PUBLIC_API_BASE_URL=/api/backend
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 `BACKEND_API_URL` must be a public HTTPS URL for the FastAPI backend.
+
+`JWT_SECRET` must be **exactly the same** as backend `JWT_SECRET`: the Next.js
+middleware verifies the `crm_token` login cookie with it. If they differ, every
+login will redirect back to `/login`.
+
+Public pages that work without login: `/shop` (storefront) and its API proxy
+`/api/backend/shop/*` — already whitelisted in `frontend/src/middleware.ts`.
 
 Do not expose `BACKEND_ADMIN_API_KEY` as `NEXT_PUBLIC_*`. It is used only by the Next.js server-side proxy route:
 

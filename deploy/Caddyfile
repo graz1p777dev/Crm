@@ -1,0 +1,16 @@
+# Caddy: автоматический HTTPS (Let's Encrypt) для админки и backend.
+{
+	email {$ACME_EMAIL}
+}
+
+# Админка + витрина /shop (Next.js)
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy frontend:3000
+}
+
+# Backend API: webhooks amoCRM/Telegram и мобильное приложение
+{$API_DOMAIN} {
+	encode gzip
+	reverse_proxy backend:8000
+}
