@@ -380,12 +380,16 @@ def process_lead_buffer(lead_pk: int, triggering_message_id: str) -> None:
         slot_context["minutes_since_last_message"] = _minutes_since
         custom_prompt = db.scalar(select(Setting).where(Setting.key == "bot_system_prompt"))
         bot_memory = db.scalar(select(Setting).where(Setting.key == "bot_memory"))
+        _is_complex = bool(intent.get("is_complex", True))
+        _model_key = "bot_model_sales" if _is_complex else "bot_model_simple"
+        _model_setting = db.scalar(select(Setting).where(Setting.key == _model_key))
         reply_result = generate_reply(
             dialogue,
             slot_context,
             system_prompt=custom_prompt.value if custom_prompt else None,
             memory_context=bot_memory.value if bot_memory else None,
-            use_sales_model=bool(intent.get("is_complex", True)),
+            use_sales_model=_is_complex,
+            model_override=_model_setting.value if _model_setting and _model_setting.value else None,
         )
         reply = str(reply_result.content)
         save_ai_usage(db, lead.id, reply_result)

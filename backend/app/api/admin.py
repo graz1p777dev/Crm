@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import desc, func, select, text
@@ -241,6 +241,53 @@ def update_bot_prompt(body: BotPromptUpdate, db: Session = Depends(get_db)) -> d
     return {"ok": True}
 
 
+@router.get("/openai-models")
+def list_openai_models() -> list[str]:
+    """Available OpenAI chat models for the bot."""
+    from openai import OpenAI
+    if not app_settings.openai_api_key:
+        return []
+    try:
+        client = OpenAI(api_key=app_settings.openai_api_key)
+        models = [
+            m.id for m in client.models.list()
+            if (m.id.startswith("gpt-") or m.id.startswith("o"))
+            and not any(x in m.id for x in ("audio", "realtime", "transcribe", "tts", "image", "embedding", "moderation", "search", "instruct"))
+        ]
+        return sorted(models)
+    except Exception:
+        return []
+
+
+class BotModelUpdate(BaseModel):
+    model_simple: str = ""
+    model_sales: str = ""
+
+
+@router.get("/bot-model")
+def get_bot_model(db: Session = Depends(get_db)) -> dict:
+    simple = db.scalar(select(Setting).where(Setting.key == "bot_model_simple"))
+    sales = db.scalar(select(Setting).where(Setting.key == "bot_model_sales"))
+    return {
+        "model_simple": (simple.value if simple else "") or app_settings.openai_model_simple,
+        "model_sales": (sales.value if sales else "") or app_settings.openai_model_sales,
+        "default_simple": app_settings.openai_model_simple,
+        "default_sales": app_settings.openai_model_sales,
+    }
+
+
+@router.patch("/bot-model")
+def update_bot_model(body: BotModelUpdate, db: Session = Depends(get_db)) -> dict:
+    for key, value in [("bot_model_simple", body.model_simple), ("bot_model_sales", body.model_sales)]:
+        row = db.scalar(select(Setting).where(Setting.key == key))
+        if row:
+            row.value = value
+        else:
+            db.add(Setting(key=key, value=value, is_secret=False))
+    db.commit()
+    return {"ok": True}
+
+
 class BotMemoryUpdate(BaseModel):
     memory: str
 
@@ -300,6 +347,22 @@ def ai_test(body: AiTestRequest, db: Session = Depends(get_db)) -> dict:
         return {"ok": True, "reply": str(result.content), "tokens": result.total_tokens, "model": result.model}
     except Exception as e:
         return {"ok": False, "reply": f"Ошибка: {e}"}
+
+
+@router.post("/ai-test/transcribe")
+async def ai_test_transcribe(file: UploadFile = File(...)) -> dict:
+    """Transcribe an uploaded voice message (for the CRM tester)."""
+    from app.services.openai_service import _client
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "empty file")
+    buf = io.BytesIO(data)
+    buf.name = file.filename or "voice.ogg"
+    try:
+        tr = _client().audio.transcriptions.create(model="whisper-1", file=buf)
+        return {"ok": True, "text": (tr.text or "").strip()}
+    except Exception as e:
+        return {"ok": False, "text": "", "error": str(e)}
 
 
 @router.get("/analytics")
@@ -789,6 +852,34 @@ def analytics_funnel(db: Session = Depends(get_db)) -> list[dict]:
     """)).fetchall()
     total = sum(int(r[1]) for r in rows) or 1
     return [{"stage": r[0], "count": int(r[1]), "pct": round(int(r[1]) * 100 / total)} for r in rows]
+
+
+@router.get("/analytics/tokens")
+def analytics_tokens(db: Session = Depends(get_db)) -> dict:
+    """Token usage & cost: today, daily/monthly averages, this year."""
+    tz = app_settings.timezone
+    row = db.execute(text(f"""
+        SELECT
+            COALESCE(SUM(total_tokens) FILTER (WHERE (created_at AT TIME ZONE '{tz}')::date = (now() AT TIME ZONE '{tz}')::date), 0),
+            COALESCE(SUM(total_cost)   FILTER (WHERE (created_at AT TIME ZONE '{tz}')::date = (now() AT TIME ZONE '{tz}')::date), 0),
+            COALESCE(SUM(total_tokens) FILTER (WHERE created_at >= now() - interval '30 days'), 0),
+            COALESCE(SUM(total_cost)   FILTER (WHERE created_at >= now() - interval '30 days'), 0),
+            COALESCE(SUM(total_tokens) FILTER (WHERE date_trunc('year', created_at AT TIME ZONE '{tz}') = date_trunc('year', now() AT TIME ZONE '{tz}')), 0),
+            COALESCE(SUM(total_cost)   FILTER (WHERE date_trunc('year', created_at AT TIME ZONE '{tz}') = date_trunc('year', now() AT TIME ZONE '{tz}')), 0),
+            COALESCE(SUM(total_tokens), 0),
+            COALESCE(SUM(total_cost), 0),
+            COUNT(DISTINCT (created_at AT TIME ZONE '{tz}')::date)
+        FROM ai_usage
+    """)).fetchone()
+    today_tok, today_cost, m30_tok, m30_cost, year_tok, year_cost, all_tok, all_cost, active_days = row
+    days30 = min(30, max(1, int(active_days)))
+    return {
+        "today": {"tokens": int(today_tok), "cost": round(float(today_cost), 4)},
+        "avg_day": {"tokens": int(m30_tok / days30), "cost": round(float(m30_cost) / days30, 4)},
+        "avg_month": {"tokens": int(m30_tok), "cost": round(float(m30_cost), 4)},
+        "year": {"tokens": int(year_tok), "cost": round(float(year_cost), 4)},
+        "all_time": {"tokens": int(all_tok), "cost": round(float(all_cost), 4)},
+    }
 
 
 # ── Analytics: Manager Efficiency ─────────────────────────────────────────────
